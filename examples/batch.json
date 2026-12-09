@@ -1,0 +1,142 @@
+{
+  "format": "curiosity-academy-batch",
+  "schemaVersion": 1,
+  "lessons": [
+    {
+      "id": "example-tides-quick",
+      "schemaVersion": 1,
+      "title": "Why do most coasts have two high tides?",
+      "subtitle": "Gravity and the changing shape of the ocean",
+      "type": "quick",
+      "category": "Science",
+      "subcategory": "Earth science",
+      "tags": [
+        "tides",
+        "gravity",
+        "ocean"
+      ],
+      "summary": "The Moon’s gravity varies across Earth, and that difference helps explain the rhythm of the tides.",
+      "contentMarkdown": "## A useful starting point\n\nMany coasts experience two high tides and two low tides each lunar day. A lunar day, the time between successive passages of the Moon over the same meridian, is about 24 hours and 50 minutes.\n\n## What gravity has to do with it\n\nThe Moon pulls more strongly on the part of Earth nearest to it and more weakly on the far side. Relative to Earth’s centre, that difference stretches water along the Earth–Moon line. A simplified model shows a bulge on either side. The Sun creates a similar, smaller tidal effect.\n\n## The ocean is more complicated\n\nContinents interrupt the movement of water. Ocean depth, coastal shape and resonance affect when high water occurs and how high it rises. Some places experience one main high tide per day, and some have two unequal high tides. Check a local prediction when the timing matters.",
+      "keyTakeaways": [
+        "Tides depend on differences in gravitational pull across Earth.",
+        "Local geography makes real tides differ from the simple two-bulge model."
+      ],
+      "estimatedReadingMinutes": 2,
+      "difficulty": "beginner",
+      "relatedTopics": [
+        "gravity",
+        "astronomy"
+      ],
+      "relatedLessonIds": [],
+      "flashcards": [
+        {
+          "id": "tide-card-1",
+          "question": "Which aspect of the Moon’s gravity drives lunar tides?",
+          "answer": "The difference in its pull across Earth."
+        },
+        {
+          "id": "tide-card-2",
+          "question": "Why can a local tide differ from the two-bulge model?",
+          "answer": "Continents, water depth and coastal geometry shape the ocean’s response."
+        }
+      ],
+      "quizQuestions": [
+        {
+          "id": "tide-quiz-1",
+          "type": "true-or-false",
+          "question": "All coastlines have exactly two equal high tides every day.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correctAnswer": "False",
+          "explanation": "Coastlines differ in tidal timing and height because ocean basins respond differently."
+        }
+      ],
+      "sources": [
+        {
+          "title": "What are tides?",
+          "author": "NOAA National Ocean Service",
+          "url": "https://oceanservice.noaa.gov/facts/tides.html"
+        }
+      ],
+      "createdAt": "2026-12-09T12:00:00.000Z",
+      "updatedAt": "2026-12-09T12:00:00.000Z",
+      "contentVersion": 1
+    },
+    {
+      "id": "example-seasons-deep",
+      "schemaVersion": 1,
+      "title": "What causes the seasons?",
+      "subtitle": "How Earth’s axial tilt reshapes the solar year",
+      "type": "deep",
+      "category": "Astronomy",
+      "tags": [
+        "earth",
+        "orbit",
+        "sunlight"
+      ],
+      "summary": "Explore how sunlight angle and day length change as tilted Earth travels around the Sun.",
+      "contentMarkdown": "## Central question\n\nWhy can it be summer in Australia while it is winter in Canada? Both are on the same planet, so an explanation based on how far Earth is from the Sun would predict the same season for both.\n\n## Earth’s tilted axis\n\nEarth spins around an imaginary line through the poles. That line is tilted about 23.4 degrees from the direction perpendicular to its orbital plane. Over a single orbit, the axis keeps roughly the same orientation in space.\n\nAround June, the Northern Hemisphere tilts toward the Sun. In December, the same hemisphere tilts away. The Southern Hemisphere sees the reverse pattern. Tilt changes how high the Sun reaches at local noon and how long it stays above the horizon.\n\n## Two effects reinforce each other\n\n1. **Sunlight angle.** Imagine shining a flashlight onto a table. A beam pointing straight down illuminates a small, bright patch. Tilt the flashlight and the same light spreads over more surface. Sunlight works similarly, although cloud cover and the atmosphere also affect how much energy reaches Earth’s surface.\n2. **Day length.** During summer at higher latitudes, a place spends more hours in sunlight. It has more time to receive solar energy during each rotation. In winter, sunlight is weaker and arrives for fewer hours.\n\n## Solstices and equinoxes\n\n| Event | What changes |\n| --- | --- |\n| June solstice | The Sun appears directly overhead at the Tropic of Cancer at local solar noon. |\n| December solstice | The Sun appears directly overhead at the Tropic of Capricorn at local solar noon. |\n| Equinoxes | The Sun crosses the celestial equator. Day and night are approximately equal in length. |\n\nAt high latitudes, the variation can become dramatic. Beyond the polar circles, some days around summer have continuous daylight, and some days around winter have continuous darkness.\n\n## What distance does affect\n\nEarth’s orbit is slightly elliptical. Earth reaches its closest point to the Sun around early January, during Northern Hemisphere winter. The changing distance alters the total solar energy reaching Earth, but it cannot account for opposite seasons in the two hemispheres. Axial tilt explains that pattern.\n\n## Seasons in different places\n\nNear the equator, day length varies much less than it does near the poles. Some tropical places describe their seasons mainly in terms of rainfall. The timing of rainy seasons can also depend on regional winds and shifts in rainfall belts. Geography helps explain why the same astronomical cycle is experienced differently around the world.\n\nWeather also responds with a delay. The longest day can occur weeks before the hottest part of the year because land, water and air continue gaining heat after the solstice. The size of the delay depends partly on how much water and land influence a location.\n\n## Connections\n\nEarth’s axis also changes direction gradually over thousands of years, a movement called precession. Seasonal changes over one year and long-term changes in Earth’s orientation operate on very different timescales.",
+      "keyTakeaways": [
+        "Axial tilt produces opposite seasonal patterns north and south of the equator.",
+        "Less direct sunlight and shorter days reduce winter solar heating.",
+        "Local weather and rain patterns depend on geography as well as solar heating."
+      ],
+      "estimatedReadingMinutes": 5,
+      "difficulty": "beginner",
+      "relatedTopics": [
+        "climate",
+        "solar energy",
+        "latitude"
+      ],
+      "relatedLessonIds": [],
+      "flashcards": [
+        {
+          "id": "season-card-1",
+          "question": "What is the main cause of Earth’s seasons?",
+          "answer": "Earth’s axial tilt as it orbits the Sun."
+        },
+        {
+          "id": "season-card-2",
+          "question": "What two effects increase solar heating during summer?",
+          "answer": "More direct sunlight and longer days."
+        },
+        {
+          "id": "season-card-3",
+          "question": "Which hemisphere tilts toward the Sun near the June solstice?",
+          "answer": "The Northern Hemisphere."
+        },
+        {
+          "id": "season-card-4",
+          "question": "What is precession?",
+          "answer": "A gradual change in the direction of Earth’s rotation axis over long timescales."
+        }
+      ],
+      "quizQuestions": [
+        {
+          "id": "season-quiz-1",
+          "type": "multiple-choice",
+          "question": "What best explains why the two hemispheres have opposite seasons?",
+          "options": [
+            "Axial tilt",
+            "Earth’s distance from the Sun",
+            "The phases of the Moon"
+          ],
+          "correctAnswer": "Axial tilt",
+          "explanation": "The two hemispheres tilt in opposite directions relative to the Sun at a given point in Earth’s orbit."
+        }
+      ],
+      "sources": [
+        {
+          "title": "What Causes the Seasons?",
+          "author": "NASA Space Place",
+          "url": "https://spaceplace.nasa.gov/seasons/en/"
+        }
+      ],
+      "createdAt": "2026-12-09T12:00:00.000Z",
+      "updatedAt": "2026-12-09T12:00:00.000Z",
+      "contentVersion": 1
+    }
+  ]
+}

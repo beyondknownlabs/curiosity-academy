@@ -1,0 +1,62 @@
+{
+  "id": "example-tides-quick",
+  "schemaVersion": 1,
+  "title": "Why do most coasts have two high tides?",
+  "subtitle": "Gravity and the changing shape of the ocean",
+  "type": "quick",
+  "category": "Science",
+  "subcategory": "Earth science",
+  "tags": [
+    "tides",
+    "gravity",
+    "ocean"
+  ],
+  "summary": "The Moon’s gravity varies across Earth, and that difference helps explain the rhythm of the tides.",
+  "contentMarkdown": "## A useful starting point\n\nMany coasts experience two high tides and two low tides each lunar day. A lunar day, the time between successive passages of the Moon over the same meridian, is about 24 hours and 50 minutes.\n\n## What gravity has to do with it\n\nThe Moon pulls more strongly on the part of Earth nearest to it and more weakly on the far side. Relative to Earth’s centre, that difference stretches water along the Earth–Moon line. A simplified model shows a bulge on either side. The Sun creates a similar, smaller tidal effect.\n\n## The ocean is more complicated\n\nContinents interrupt the movement of water. Ocean depth, coastal shape and resonance affect when high water occurs and how high it rises. Some places experience one main high tide per day, and some have two unequal high tides. Check a local prediction when the timing matters.",
+  "keyTakeaways": [
+    "Tides depend on differences in gravitational pull across Earth.",
+    "Local geography makes real tides differ from the simple two-bulge model."
+  ],
+  "estimatedReadingMinutes": 2,
+  "difficulty": "beginner",
+  "relatedTopics": [
+    "gravity",
+    "astronomy"
+  ],
+  "relatedLessonIds": [],
+  "flashcards": [
+    {
+      "id": "tide-card-1",
+      "question": "Which aspect of the Moon’s gravity drives lunar tides?",
+      "answer": "The difference in its pull across Earth."
+    },
+    {
+      "id": "tide-card-2",
+      "question": "Why can a local tide differ from the two-bulge model?",
+      "answer": "Continents, water depth and coastal geometry shape the ocean’s response."
+    }
+  ],
+  "quizQuestions": [
+    {
+      "id": "tide-quiz-1",
+      "type": "true-or-false",
+      "question": "All coastlines have exactly two equal high tides every day.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "correctAnswer": "False",
+      "explanation": "Coastlines differ in tidal timing and height because ocean basins respond differently."
+    }
+  ],
+  "sources": [
+    {
+      "title": "What are tides?",
+      "author": "NOAA National Ocean Service",
+      "url": "https://oceanservice.noaa.gov/facts/tides.html"
+    }
+  ],
+  "createdAt": "2026-12-09T12:00:00.000Z",
+  "updatedAt": "2026-12-09T12:00:00.000Z",
+  "contentVersion": 1
+}
