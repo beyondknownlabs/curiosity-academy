@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-export const VERSION = '1.0.0'
+export const VERSION = '1.1.0'
 export const CATEGORIES = ['Science', 'History', 'Geography', 'Philosophy', 'Psychology', 'Astronomy', 'Biology', 'Technology', 'Language', 'Economics', 'Art and Culture', 'Nature', 'Inventions', 'Mathematics', 'Mysteries and Unsolved Questions', 'Society', 'Human Body', 'Literature']
 export const DIFFICULTIES = ['beginner', 'intermediate', 'advanced'] as const
 export const RATINGS = ['Again', 'Hard', 'Good', 'Easy'] as const

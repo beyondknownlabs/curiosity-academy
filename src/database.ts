@@ -128,6 +128,12 @@ export async function saveRecord<K extends Exclude<StoreName, 'lessons'>>(key: K
 }
 export async function removeDraft(id: string) { await (await db()).delete('drafts', id); changed(['drafts']) }
 export async function getLesson(id: string) { return (await db()).get('lessons', id) }
+export async function getLessons(ids: string[]) {
+  const tx = (await db()).transaction('lessons')
+  const lessons = await Promise.all([...new Set(ids)].map(id => tx.store.get(id)))
+  await tx.done
+  return new Map(lessons.flatMap(lesson => lesson ? [[lesson.id, lesson] as const] : []))
+}
 export async function getCatalog() { return (await db()).getAll('catalog') }
 
 export async function searchIds(query: string) {
@@ -184,12 +190,15 @@ export async function deleteLesson(id: string) {
 export type ImportChange = { lesson: Lesson; target?: string; expected?: string; separate?: boolean }
 export async function applyImport(changes: ImportChange[], report: Dataset['imports'][number], connection?: DatabaseConnection) {
   await atomic(async tx => {
-    if (changes.length) await snapshot(tx, 'Lesson import')
+    if (changes.length) await snapshot(tx, changes.some(change => change.target) ? 'Before bulk lesson update' : 'Lesson import')
     const catalog = await tx.objectStore('catalog').getAll()
     const ids = new Set(catalog.map(entry => entry.id))
     const titles = new Set(catalog.map(entry => entry.titleKey))
     const fingerprints = new Set(catalog.map(entry => entry.fingerprint))
+    const updatedTargets = new Set<string>()
     for (const { lesson, target, expected, separate } of changes) {
+      if (target && updatedTargets.has(target)) throw new Error('More than one entry targets the same lesson.')
+      if (target) updatedTargets.add(target)
       const original = target ? await tx.objectStore('lessons').get(target) : undefined
       if (target && (!original || JSON.stringify(original) !== expected)) throw new Error('A lesson changed after preview. Review the import again.')
       if (!target && (ids.has(lesson.id) || (!separate && (titles.has(normalize(lesson.title)) || fingerprints.has(fingerprint(lesson.contentMarkdown)))))) {

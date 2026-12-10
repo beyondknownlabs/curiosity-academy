@@ -61,11 +61,11 @@ export function Settings({ preferences, categories, backup, add, imports }: { pr
       <div className="actions"><button className="button" onClick={() => void storageInfo(true)}><HardDrive size={16} /> Request persistent storage</button></div>
     </section>
     <section className="panel stack settings-panel"><h2><Info size={20} /> About</h2>
-      <p>Curiosity Academy {VERSION} · Initial release with local reading, review, imports, and backups.</p>
+      <p>Curiosity Academy {VERSION} · Local reading, review, imports, and backups.</p>
       <p><Smartphone size={17} /> On iPhone, open the app in Safari, tap Share, choose Add to Home Screen, then tap Add.</p>
       <p>After the first successful load, the installed app can open your library, review cards, run quizzes, and export backups offline.</p>
       <p>Lessons and private activity live on this device. The app has no accounts, analytics, or telemetry.</p>
-      <details><summary>Version history</summary><p>1.0.0 introduced the Curiosity Academy library, lesson imports, study sessions, progress, and local data tools.</p></details>
+      <details><summary>Version history</summary><p>1.1.0 added safe bulk updates and import comparisons.</p><p>1.0.0 introduced the Curiosity Academy library, lesson imports, study sessions, progress, and local data tools.</p></details>
       <div><button className="button danger" onClick={() => setConfirmReset(true)}>Reset application</button></div>
     </section>
     {confirmReset && <Confirm title="Reset Curiosity Academy?" detail="This clears the active library, preferences, and local progress. You can export a full backup first. A recovery snapshot will also be created on this device." label="Reset local data" busy={busy} onCancel={() => setConfirmReset(false)} onConfirm={async () => {

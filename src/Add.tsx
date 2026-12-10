@@ -1,8 +1,8 @@
 import { MarkdownBody } from './MarkdownBody'
-import { useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ClipboardPaste, FileJson, FileUp, Pencil, Plus, Save, Trash2 } from 'lucide-react'
-import { applyImport, getCatalog, getLesson, removeDraft, saveLesson, saveRecord } from './database'
-import { importChanges, previewImport, type ImportChoice, type ImportRow } from './importer'
+import { applyImport, getCatalog, getLessons, removeDraft, saveLesson, saveRecord } from './database'
+import { bulkSelections, planImport, previewImport, reviewImport, type ImportChoice, type ReviewedRow, type Selections } from './importer'
 import { CATEGORIES, DIFFICULTIES, TEMPLATE, lessonSchema, now, uid, type Lesson } from './model'
 import { Back, Notice, Title, downloadJson, errorText } from './components'
 
@@ -10,36 +10,40 @@ type Props = { back: () => void; categories: string[]; initial?: Partial<Lesson>
 export function Add({ back, categories, initial, existing, done }: Props) {
   const [tab, setTab] = useState(initial ? 'manual' : 'paste')
   const [raw, setRaw] = useState('')
-  const [rows, setRows] = useState<ImportRow[]>()
-  const [choices, setChoices] = useState<Record<number, ImportChoice>>({})
-  const [originals, setOriginals] = useState<Record<number, Lesson>>({})
+  const [rows, setRows] = useState<ReviewedRow[]>()
+  const [choices, setChoices] = useState<Selections>({})
   const [report, setReport] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [filename, setFilename] = useState('')
   const [issuesOnly, setIssuesOnly] = useState(false)
   const [previewLimit, setPreviewLimit] = useState(60)
+  const previewTitle = useRef<HTMLHeadingElement>(null)
   const visibleRows = rows?.filter(row => !issuesOnly || row.status === 'invalid' || row.status === 'possible') ?? []
-  async function preview(text: string) {
-    setError(''); setReport(''); setRows(undefined); setChoices({}); setOriginals({}); setIssuesOnly(false); setPreviewLimit(60); setBusy(true)
+  const plan = useMemo(() => planImport(rows ?? [], choices), [rows, choices])
+  const { summary } = plan
+  useEffect(() => {
+    if (rows) previewTitle.current?.focus()
+  }, [rows])
+  async function preview(input: string | File) {
+    setError(''); setReport(''); setRows(undefined); setChoices({}); setIssuesOnly(false); setPreviewLimit(60); setBusy(true)
     try {
-      const next = previewImport(text, await getCatalog())
-      const matches = await Promise.all(next.filter(row => row.match && !row.batchMatch && row.status === 'possible').map(async row => [row.index, await getLesson(row.match!.id)] as const))
-      setOriginals(Object.fromEntries(matches.filter((item): item is readonly [number, Lesson] => Boolean(item[1]))))
+      const text = typeof input === 'string' ? input : await input.text()
+      const matched = previewImport(text, await getCatalog())
+      const originals = await getLessons(matched.flatMap(row => row.status === 'possible' && row.match && !row.batchMatch ? [row.match.id] : []))
+      const next = reviewImport(matched, originals)
+      setChoices(bulkSelections(next, 'reset'))
       setRows(next)
     } catch (reason) { setError(errorText(reason)) } finally { setBusy(false) }
   }
   async function confirmImport() {
-    if (!rows) return
+    if (!rows || plan.error || busy) return
     setBusy(true); setError('')
     try {
-      const changes = importChanges(rows, choices, originals)
-      const updated = changes.filter(change => change.target).length
       const issues = rows.flatMap(row => row.issue ? [`${row.label}: ${row.issue}`] : [])
-      const added = changes.length - updated
-      const skipped = rows.length - changes.length - issues.length
-      await applyImport(changes, { id: uid(), at: now(), added, updated, skipped, invalid: issues.length, issues })
-      setReport(`${added} added · ${updated} updated · ${skipped} skipped · ${issues.length} invalid. Details are in Import history.`)
+      const { added, updated, exact, skipped, invalid, cards, questions } = summary
+      await applyImport(plan.changes, { id: uid(), at: now(), added, updated, skipped: skipped + exact, invalid, issues })
+      setReport(`${added} added · ${updated} updated · ${skipped + exact} skipped · ${invalid} invalid. ${cards} flashcards and ${questions} quiz questions added. Details are in Import history.`)
       setRows(undefined)
     } catch (reason) { setError(errorText(reason)) } finally { setBusy(false) }
   }
@@ -49,51 +53,105 @@ export function Add({ back, categories, initial, existing, done }: Props) {
     {!initial && <div className="segmented" aria-label="Add method">
       {[['paste', 'Paste JSON', ClipboardPaste], ['file', 'Import file', FileUp], ['manual', 'Create manually', Pencil]].map(([key, label, Icon]) => {
         const MethodIcon = Icon as typeof Pencil
-        return <button key={String(key)} aria-pressed={tab === key} onClick={() => { setTab(String(key)); setRows(undefined); setError(''); setReport('') }}><MethodIcon size={17} />{String(label)}</button>
+        return <button key={String(key)} disabled={busy} aria-pressed={tab === key} onClick={() => { setTab(String(key)); setRows(undefined); setError(''); setReport('') }}><MethodIcon size={17} />{String(label)}</button>
       })}
     </div>}
     {tab === 'manual' ? <Editor initial={initial} existing={existing} categories={categories} done={done} back={back} /> : <>
       <section className="panel stack">
         {tab === 'paste' ? <>
           <label htmlFor="json-input">Lesson or batch JSON</label>
-          <textarea id="json-input" className="code-input" rows={9} value={raw} onChange={event => { setRaw(event.target.value); setRows(undefined) }} placeholder="Paste JSON here. Markdown code fences are accepted." />
+          <textarea id="json-input" className="code-input" rows={9} disabled={busy} value={raw} onChange={event => { setRaw(event.target.value); setRows(undefined) }} placeholder="Paste JSON here. Markdown code fences are accepted." />
           <div className="actions"><button className="button primary" disabled={busy || !raw.trim()} onClick={() => void preview(raw)}>Validate and preview</button><TemplateButton /></div>
         </> : <>
           <label htmlFor="lesson-file">Choose a JSON file</label>
-          <input id="lesson-file" type="file" accept=".json,application/json" onChange={async event => {
+          <input id="lesson-file" type="file" accept=".json,application/json" onChange={event => {
             const file = event.target.files?.[0]
             if (!file) return
             setFilename(file.name)
-            try { await preview(await file.text()) } catch (reason) { setError(errorText(reason)) }
             event.target.value = ''
+            void preview(file)
           }} disabled={busy} />
           {filename && <small>{filename}</small>}<TemplateButton />
         </>}
       </section>
-      {error && <Notice error>{error}</Notice>}{report && <Notice>{report}</Notice>}
+      {error && !rows && <Notice error>{error}</Notice>}{report && <Notice>{report}</Notice>}
       {rows && <section className="panel stack">
-        <h2>Import preview</h2>
-        <p>{rows.filter(row => row.status === 'new').length} new · {rows.filter(row => row.status === 'exact' || row.status === 'possible').length} duplicates or overlaps · {rows.filter(row => row.status === 'invalid').length} invalid</p>
-        <label className="check-label"><input type="checkbox" checked={issuesOnly} onChange={event => { setIssuesOnly(event.target.checked); setPreviewLimit(60) }} /> Show invalid entries and possible overlaps</label>
-        <div className="preview-list">{visibleRows.slice(0, previewLimit).map(row => <div className="preview-row" key={row.index}>
-          <div><strong>{row.label}</strong> <span className="pill">{{ new: 'New', exact: 'Exact duplicate · skipped', possible: 'Possible overlap', invalid: 'Invalid' }[row.status]}</span></div>
-          {row.issue && <p className="error-text">{row.issue}</p>}
-          {row.match && row.status === 'possible' && <>
-            <details><summary>Compare with {row.match.title}{row.batchMatch ? ' in this batch' : ''}</summary>
-              <div className="two-column compare"><div><h4>Existing</h4><p>{row.match.title}</p><p>{row.match.summary}</p>{originals[row.index] && <MarkdownBody>{originals[row.index].contentMarkdown}</MarkdownBody>}</div>
-              <div><h4>Incoming</h4><p>{row.lesson!.title}</p><p>{row.lesson!.summary}</p><MarkdownBody>{row.lesson!.contentMarkdown}</MarkdownBody></div></div>
-            </details>
-            <label>Resolution<select value={choices[row.index] ?? 'skip'} onChange={event => setChoices({ ...choices, [row.index]: event.target.value as ImportChoice })}>
-              <option value="skip">Skip</option><option value="separate">Import as a separate lesson</option>{originals[row.index] && <option value="update">Update existing lesson</option>}
-            </select></label>
-          </>}
-        </div>)}</div>
+        <h2 ref={previewTitle} tabIndex={-1}>Import preview</h2>
+        <div className="import-bulk" role="group" aria-label="Bulk import controls">
+          {([
+            ['update', 'Update all matching lessons'], ['skip', 'Skip all matching lessons'],
+            ['auto', 'Auto-resolve safe updates'], ['reset', 'Reset selections'],
+          ] as const).map(([action, label]) => <button key={action} className="button" disabled={busy} onClick={() => setChoices(current => bulkSelections(rows, action, current))}>{label}</button>)}
+        </div>
+        <p>Bulk updates apply safe additions to matching IDs. Review conflicts individually to replace existing material.</p>
+        <dl className="import-summary" aria-label="Import summary" aria-live="polite">
+          {([
+            ['New lessons', summary.added], ['Selected for update', summary.updated],
+            ['Exact duplicates', summary.exact], ['Possible conflicts', summary.conflicts],
+            ['Skipped lessons', summary.skipped], ['Invalid entries', summary.invalid],
+            ['New flashcards', summary.cards], ['New quiz questions', summary.questions],
+          ] as const).map(([label, count]) => <div key={label}><dt>{label}</dt><dd>{count}</dd></div>)}
+        </dl>
+        <label className="check-label"><input type="checkbox" checked={issuesOnly} onChange={event => { setIssuesOnly(event.target.checked); setPreviewLimit(60) }} /> Show conflicts and invalid entries</label>
+        {visibleRows.length === 0 && <p>No conflicts or invalid entries.</p>}
+        {visibleRows.slice(0, previewLimit).map(row => <ImportPreviewRow key={row.index} row={row} choice={choices[row.index] ?? 'skip'} disabled={busy} setChoice={choice => setChoices(current => ({ ...current, [row.index]: choice }))} />)}
         {visibleRows.length > previewLimit && <button className="button" onClick={() => setPreviewLimit(previewLimit + 60)}>Show more entries ({previewLimit} of {visibleRows.length})</button>}
-        <div className="actions"><button className="button primary" disabled={busy} onClick={() => void confirmImport()}>Confirm import</button><button className="button" disabled={busy} onClick={() => setRows(undefined)}>Cancel import</button></div>
+        {plan.error && <Notice error>{plan.error}</Notice>}
+        <div className="import-confirmation">
+          <p>{summary.updated} existing updated · {summary.added} new · {summary.cards} cards added · {summary.questions} questions added · {summary.separate} overlaps imported separately</p>
+          <div className="actions">
+            <button className="button primary" disabled={busy || Boolean(plan.error) || !plan.changes.length} onClick={() => void confirmImport()}>Confirm import</button>
+            <button className="button" disabled={busy} onClick={() => setRows(undefined)}>Cancel import</button>
+          </div>
+          {error && <p className="error-text" role="alert">{error}</p>}
+        </div>
       </section>}
     </>}
   </>
 }
+function ImportPreviewRow({ row, choice, disabled, setChoice }: { row: ReviewedRow; choice: ImportChoice; disabled: boolean; setChoice: (choice: ImportChoice) => void }) {
+  const [open, setOpen] = useState(false)
+  const { update, comparison, lesson } = row
+  const original = update?.original ?? comparison
+  const separate = lesson && row.match?.id !== lesson.id
+  return <div className="preview-row">
+    <div><strong>{row.label}</strong> <span className="pill">{{ new: 'New', exact: 'Exact duplicate · skipped', possible: 'Possible conflict', safe: 'Safe update', invalid: 'Invalid' }[row.status]}</span></div>
+    {row.issue && <p className="error-text">{row.issue}</p>}
+    {(row.status === 'safe' || row.status === 'possible') && <>
+      {update && <p>{update.additions.cards} new flashcards · {update.additions.questions} new quiz questions{update.bodyChanged ? ' · Lesson body differs' : ''}</p>}
+      {original && lesson && <details onToggle={event => setOpen(event.currentTarget.open)}>
+        <summary>Compare with {original.title}{row.batchMatch ? ' in this batch' : ''}</summary>
+        {open && <>
+          {original.id !== lesson.id && <p>Different lesson IDs. Review whether these describe the same lesson.</p>}
+          {(update?.bodyChanged || comparison) && <div className="two-column compare">
+            <div><h4>Existing lesson body</h4><MarkdownBody>{original.contentMarkdown}</MarkdownBody></div>
+            <div><h4>Incoming lesson body</h4><MarkdownBody>{lesson.contentMarkdown}</MarkdownBody></div>
+          </div>}
+          {update?.differences.map(difference => <div className="preview-row" key={difference.label}>
+            <strong>{difference.label} · {difference.conflict ? 'Replacement requires review' : 'Safe addition'}</strong>
+            <div className="two-column compare">
+              <div><h4>Existing</h4><pre>{displayValue(difference.before)}</pre></div>
+              <div><h4>Incoming result</h4><pre>{displayValue(difference.after)}</pre></div>
+            </div>
+          </div>)}
+          {update && row.status === 'possible' && <button className="button" aria-pressed={choice === 'update'} disabled={disabled} onClick={() => setChoice('update')}>Use reviewed update</button>}
+        </>}
+      </details>}
+      <label>Resolution<select value={choice} disabled={disabled} onChange={event => setChoice(event.target.value as ImportChoice)}>
+        <option value="skip">Skip</option>
+        {update?.canMerge && <option value="merge">Apply safe additions only</option>}
+        {separate && <option value="separate">Import as a separate lesson</option>}
+        {choice === 'update' && <option value="update">Use reviewed update</option>}
+      </select></label>
+    </>}
+  </div>
+}
+
+function displayValue(value: unknown) {
+  if (value === undefined) return 'None'
+  return typeof value === 'string' ? value || 'Empty' : JSON.stringify(value, null, 2)
+}
+
 function TemplateButton() {
   const [copied, setCopied] = useState(false)
   return <button className="button" onClick={async () => {
